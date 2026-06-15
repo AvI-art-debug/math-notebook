@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0a0e1a">
+  <title>Math Notebook</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css?v=2">
+  <link rel="stylesheet" href="css/notebook.css?v=2">
+</head>
+<body>
+
+  <!-- Status bar: session code, line counter, connection dot, feedback dot -->
+  <div id="status-bar">
+    <span id="session-code">----</span>
+    <div id="line-counter">
+      <div class="line-bar" data-index="0"></div>
+      <div class="line-bar" data-index="1"></div>
+      <div class="line-bar" data-index="2"></div>
+      <span id="line-label">0</span>
+    </div>
+    <div id="connection-dot" title="Connection status"></div>
+    <div id="feedback-dot" title="AI feedback"></div>
+  </div>
+
+  <!-- Question input box (sticky at top) -->
+  <div id="question-box">
+    <textarea id="question-input" placeholder="Type or paste the question you're solving..." rows="2"></textarea>
+  </div>
+
+  <!-- Session join overlay (shown initially) -->
+  <div id="join-overlay">
+    <div class="join-card">
+      <h2>📱 Math Notebook</h2>
+      <p>Enter the session code from your Monitor</p>
+      <input type="text" id="code-input" maxlength="4" placeholder="ABCD" autocapitalize="characters" autocomplete="off" spellcheck="false">
+      <button id="join-btn">Connect</button>
+      <div id="join-error" class="join-error"></div>
+    </div>
+  </div>
+
+  <!-- Canvas area with ruled lines -->
+  <div id="canvas-container">
+    <canvas id="drawing-canvas"></canvas>
+  </div>
+
+  <!-- Bottom toolbar -->
+  <div id="toolbar">
+    <button class="tool-btn active" data-tool="pen" id="pen-tool" title="Pen">🖊️</button>
+    <button class="tool-btn" data-tool="eraser" id="eraser-tool" title="Eraser">⬜</button>
+    <input type="range" id="thickness-slider" min="1" max="8" value="2" title="Thickness">
+    <div class="color-picker">
+      <button class="color-btn active" data-color="#1a1a2e" style="background:#1a1a2e" title="Dark navy"></button>
+      <button class="color-btn" data-color="#1e40af" style="background:#1e40af" title="Blue"></button>
+      <button class="color-btn" data-color="#dc2626" style="background:#dc2626" title="Red"></button>
+    </div>
+    <button class="tool-btn" id="undo-btn" title="Undo">↩️</button>
+    <button class="tool-btn" id="clear-btn" title="Clear">🗑️</button>
+    <button class="tool-btn" id="analyze-btn" title="Analyze" style="background: #3b82f6; color: white; border-radius: 8px; font-size: 0.9rem; padding: 0 10px; font-weight: bold;">Analyze</button>
+    <button class="tool-btn" id="new-page-btn" title="New page">📄</button>
+  </div>
+
+  <!-- Sent flash overlay -->
+  <div id="sent-flash" class="sent-flash">
+    <span>✓ Sent</span>
+  </div>
+
+  <script src="js/ws-client.js?v=2"></script>
+  <script src="js/notebook.js?v=2"></script>
+</body>
+</html>

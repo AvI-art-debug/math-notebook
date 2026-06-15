@@ -1,0 +1,15 @@
+{
+  "name": "math-notebook",
+  "version": "1.0.0",
+  "description": "Math Notebook + AI Monitor - Phone as stylus notebook, laptop as AI monitor",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "ws": "^8.16.0",
+    "dotenv": "^16.3.1"
+  }
+}

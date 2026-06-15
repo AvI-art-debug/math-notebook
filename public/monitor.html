@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Math Monitor — AI Dashboard</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/monitor.css">
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════
+       TOP BAR
+       ═══════════════════════════════════════════ -->
+  <header id="top-bar">
+    <div class="logo">🧠 Math Monitor</div>
+    <div class="session-info">
+      <span id="session-code-display">----</span>
+      <div id="connection-status" class="status-waiting">
+        <span class="status-dot"></span>
+        <span class="status-label">Waiting...</span>
+      </div>
+    </div>
+    <button id="settings-btn" aria-label="Settings">⚙️</button>
+  </header>
+
+  <!-- ═══════════════════════════════════════════
+       SETTINGS PANEL (slide-down, hidden)
+       ═══════════════════════════════════════════ -->
+  <div id="settings-panel" class="settings-collapsed">
+    <div class="settings-inner">
+      <label for="api-key-input">Gemini API Key</label>
+      <div class="key-input-group">
+        <input type="password" id="api-key-input" placeholder="Enter your Gemini API key" autocomplete="off" spellcheck="false">
+        <button id="toggle-key-vis" class="icon-btn" aria-label="Toggle visibility">👁️</button>
+      </div>
+      <button id="save-key-btn">Save Key</button>
+      <span id="key-save-status"></span>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SESSION SETUP OVERLAY (shown initially)
+       ═══════════════════════════════════════════ -->
+  <div id="setup-overlay">
+    <div class="setup-card">
+      <div class="setup-logo">🧠</div>
+      <h1>Math Monitor</h1>
+      <p class="setup-subtitle">Generate a session code for your phone</p>
+
+      <div id="generated-code" class="code-display">----</div>
+
+      <button id="generate-btn" class="primary-btn">
+        <span class="btn-spark">✦</span> Generate Code
+      </button>
+
+      <div class="setup-divider"><span>then</span></div>
+
+      <div class="setup-instructions">
+        <div class="instruction-step">
+          <span class="step-number">1</span>
+          <p>Run <code>npm start</code> on this laptop</p>
+        </div>
+        <div class="instruction-step">
+          <span class="step-number">2</span>
+          <p>Open the URL shown in terminal on your phone</p>
+        </div>
+        <div class="instruction-step">
+          <span class="step-number">3</span>
+          <p>Tap <strong>"Notebook"</strong> and enter this code</p>
+        </div>
+      </div>
+
+      <div class="setup-key-section">
+        <label for="setup-api-key">Gemini API Key</label>
+        <input type="password" id="setup-api-key" placeholder="From aistudio.google.com/apikey" autocomplete="off" spellcheck="false">
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       MAIN DASHBOARD
+       ═══════════════════════════════════════════ -->
+  <main id="dashboard" class="dashboard-hidden">
+
+    <!-- Question Display (full width) -->
+    <div id="question-panel" class="glass-card">
+      <div class="panel-label">📝 Question</div>
+      <div id="question-display">Waiting for question...</div>
+    </div>
+
+    <!-- Two-column grid -->
+    <div class="dashboard-grid">
+
+      <!-- LEFT: Live Canvas Preview -->
+      <div id="preview-panel" class="glass-card">
+        <div class="panel-label">📸 Live Preview</div>
+        <div id="canvas-preview">
+          <img id="preview-image" alt="Student's work" style="display:none;">
+          <div id="no-preview">
+            <div class="no-preview-icon">✏️</div>
+            <p>Waiting for student to write...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: AI Analysis Panel -->
+      <div id="analysis-panel" class="glass-card">
+        <div class="panel-label">🔍 AI Analysis</div>
+
+        <!-- Status Indicator -->
+        <div id="status-card" class="status-waiting">
+          <div id="status-icon">⏳</div>
+          <div id="status-text">Waiting for input...</div>
+        </div>
+
+        <!-- Recognized Steps -->
+        <div id="steps-list">
+          <div class="panel-sublabel">Recognized Steps</div>
+          <div id="steps-container">
+            <div class="steps-empty">No steps recognized yet</div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div id="action-buttons">
+          <button id="hint-btn" class="action-btn hint" disabled>
+            <span class="btn-icon">💡</span>
+            <span class="btn-label">Idea</span>
+          </button>
+          <button id="alternate-btn" class="action-btn alternate" disabled>
+            <span class="btn-icon">🔀</span>
+            <span class="btn-label">Alternate</span>
+          </button>
+          <button id="errorlog-btn" class="action-btn errorlog" disabled>
+            <span class="btn-icon">➕</span>
+            <span class="btn-label">Error Log</span>
+          </button>
+        </div>
+
+        <!-- Hint Result Panel -->
+        <div id="hint-result" class="result-panel hidden">
+          <div class="result-header">
+            <span class="result-title">
+              <span id="hint-emoji"></span>
+              <span id="hint-model"></span>
+            </span>
+            <button class="close-result" data-target="hint-result">×</button>
+          </div>
+          <div id="hint-principle" class="result-principle"></div>
+          <div id="hint-nudge" class="result-nudge"></div>
+        </div>
+
+        <!-- Alternate Result Panel -->
+        <div id="alternate-result" class="result-panel hidden">
+          <div class="result-header">
+            <span class="result-title">🔀 Alternate Methods</span>
+            <button class="close-result" data-target="alternate-result">×</button>
+          </div>
+          <div id="alternate-current" class="alternate-current"></div>
+          <div id="alternate-methods" class="alternate-methods"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom: Snapshot History (full width) -->
+    <div id="history-panel" class="glass-card">
+      <div class="panel-label">📜 Snapshot History</div>
+      <div id="history-scroll"></div>
+    </div>
+  </main>
+
+  <!-- Toast container -->
+  <div id="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="js/ws-client.js"></script>
+  <script src="js/monitor.js"></script>
+</body>
+</html>

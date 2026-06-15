@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Math Notebook — AI-Powered Study Companion</title>
+  <meta name="description" content="Use your phone as a digital notebook and your laptop as an AI monitor for math problem solving">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/common.css">
+  <style>
+    /* ── Landing Page Specific ── */
+    body {
+      background: linear-gradient(165deg, #060a14 0%, #0a1628 40%, #0f172a 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ── Floating Math Symbols ── */
+    .math-symbols {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .math-symbol {
+      position: absolute;
+      font-size: 24px;
+      opacity: 0.04;
+      color: var(--accent-blue);
+      animation: floatSymbol 20s ease-in-out infinite;
+      font-family: var(--font-mono);
+      user-select: none;
+    }
+
+    @keyframes floatSymbol {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-30px) rotate(5deg); }
+      50% { transform: translateY(-10px) rotate(-3deg); }
+      75% { transform: translateY(-25px) rotate(4deg); }
+    }
+
+    .math-symbol:nth-child(1)  { top: 8%;  left: 5%;  font-size: 32px; animation-delay: 0s; animation-duration: 22s; }
+    .math-symbol:nth-child(2)  { top: 15%; left: 85%; font-size: 20px; animation-delay: -3s; animation-duration: 18s; }
+    .math-symbol:nth-child(3)  { top: 25%; left: 15%; font-size: 28px; animation-delay: -5s; animation-duration: 25s; }
+    .math-symbol:nth-child(4)  { top: 40%; left: 90%; font-size: 22px; animation-delay: -8s; animation-duration: 20s; }
+    .math-symbol:nth-child(5)  { top: 55%; left: 8%;  font-size: 26px; animation-delay: -2s; animation-duration: 24s; }
+    .math-symbol:nth-child(6)  { top: 60%; left: 78%; font-size: 30px; animation-delay: -10s; animation-duration: 19s; }
+    .math-symbol:nth-child(7)  { top: 72%; left: 20%; font-size: 18px; animation-delay: -4s; animation-duration: 23s; }
+    .math-symbol:nth-child(8)  { top: 80%; left: 65%; font-size: 24px; animation-delay: -7s; animation-duration: 21s; }
+    .math-symbol:nth-child(9)  { top: 88%; left: 40%; font-size: 20px; animation-delay: -1s; animation-duration: 26s; }
+    .math-symbol:nth-child(10) { top: 35%; left: 50%; font-size: 36px; animation-delay: -6s; animation-duration: 28s; opacity: 0.025; }
+    .math-symbol:nth-child(11) { top: 18%; left: 42%; font-size: 22px; animation-delay: -9s; animation-duration: 17s; }
+    .math-symbol:nth-child(12) { top: 68%; left: 92%; font-size: 28px; animation-delay: -12s; animation-duration: 22s; }
+
+    /* ── Gradient Orbs ── */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .orb-blue {
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(96,165,250,0.08) 0%, transparent 70%);
+      top: -100px;
+      right: -100px;
+      animation: orbDrift1 15s ease-in-out infinite;
+    }
+
+    .orb-amber {
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(245,158,11,0.06) 0%, transparent 70%);
+      bottom: -80px;
+      left: -80px;
+      animation: orbDrift2 18s ease-in-out infinite;
+    }
+
+    .orb-purple {
+      width: 350px;
+      height: 350px;
+      background: radial-gradient(circle, rgba(139,92,246,0.05) 0%, transparent 70%);
+      top: 40%;
+      left: 30%;
+      animation: orbDrift3 20s ease-in-out infinite;
+    }
+
+    @keyframes orbDrift1 {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(-40px, 30px); }
+    }
+    @keyframes orbDrift2 {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(30px, -25px); }
+    }
+    @keyframes orbDrift3 {
+      0%, 100% { transform: translate(0, 0); }
+      33% { transform: translate(20px, -20px); }
+      66% { transform: translate(-15px, 15px); }
+    }
+
+    /* ── Main Container ── */
+    .landing-main {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+
+    /* ── Logo / Title ── */
+    .landing-logo {
+      text-align: center;
+      margin-bottom: 48px;
+      animation: fadeIn 0.8s ease both;
+    }
+
+    .landing-brain {
+      font-size: 64px;
+      display: block;
+      margin-bottom: 12px;
+      filter: drop-shadow(0 0 30px rgba(96,165,250,0.3));
+      animation: pulse 3s ease-in-out infinite;
+    }
+
+    .landing-title {
+      font-size: clamp(32px, 6vw, 52px);
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      background: linear-gradient(135deg, #e2e8f0 0%, #60a5fa 50%, #f59e0b 100%);
+      background-size: 200% 200%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: gradientShift 6s ease-in-out infinite;
+      line-height: 1.1;
+    }
+
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    .landing-subtitle {
+      font-size: clamp(14px, 2.5vw, 18px);
+      color: var(--text-secondary);
+      font-weight: 500;
+      margin-top: 12px;
+      max-width: 450px;
+      line-height: 1.5;
+      animation: fadeIn 0.8s ease 0.15s both;
+    }
+
+    .landing-subtitle .prep-tags {
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 8px;
+    }
+
+    .prep-tag {
+      display: inline-block;
+      padding: 2px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      border-radius: 4px;
+      background: rgba(96,165,250,0.1);
+      color: var(--accent-blue);
+      border: 1px solid rgba(96,165,250,0.15);
+    }
+
+    .prep-tag.amber {
+      background: rgba(245,158,11,0.1);
+      color: var(--accent-amber);
+      border-color: rgba(245,158,11,0.15);
+    }
+
+    .landing-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      max-width: 900px;
+      width: 100%;
+      margin-bottom: 48px;
+    }
+
+    @media (max-width: 600px) {
+      .landing-cards {
+        grid-template-columns: 1fr;
+        max-width: 360px;
+      }
+    }
+
+    /* ── Entry Card ── */
+    .entry-card {
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(96,165,250,0.08);
+      border-radius: var(--radius-xl);
+      padding: 36px 28px;
+      text-align: center;
+      text-decoration: none;
+      color: var(--text-primary);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .entry-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-xl);
+      padding: 1px;
+      background: linear-gradient(135deg, transparent 0%, rgba(96,165,250,0.1) 50%, transparent 100%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .entry-card:hover::before {
+      opacity: 1;
+    }
+
+    .entry-card:hover {
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+
+    .entry-card.notebook:hover {
+      border-color: rgba(96,165,250,0.3);
+      box-shadow: 0 20px 60px rgba(96,165,250,0.1);
+    }
+
+    .entry-card.monitor:hover {
+      border-color: rgba(245,158,11,0.3);
+      box-shadow: 0 20px 60px rgba(245,158,11,0.1);
+    }
+
+    .entry-card.notebook:hover::before {
+      background: linear-gradient(135deg, transparent 0%, rgba(96,165,250,0.15) 50%, transparent 100%);
+    }
+
+    .entry-card.monitor:hover::before {
+      background: linear-gradient(135deg, transparent 0%, rgba(245,158,11,0.15) 50%, transparent 100%);
+    }
+
+    .card-emoji {
+      font-size: 56px;
+      display: block;
+      margin-bottom: 16px;
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.3));
+      transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .entry-card:hover .card-emoji {
+      transform: scale(1.12);
+    }
+
+    .card-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: -0.3px;
+    }
+
+    .notebook .card-title {
+      color: var(--accent-blue);
+    }
+
+    .monitor .card-title {
+      color: var(--accent-amber);
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      max-width: 200px;
+      margin: 0 auto 16px;
+    }
+
+    .card-arrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: all 0.3s ease;
+    }
+
+    .notebook .card-arrow { color: var(--accent-blue); }
+    .monitor .card-arrow { color: var(--accent-amber); }
+
+    .entry-card:hover .card-arrow {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .card-arrow svg {
+      transition: transform 0.3s ease;
+    }
+
+    .entry-card:hover .card-arrow svg {
+      transform: translateX(3px);
+    }
+
+    /* ── Staggered card animations ── */
+    .entry-card.notebook {
+      animation: fadeIn 0.6s ease 0.3s both;
+    }
+
+    .entry-card.monitor {
+      animation: fadeIn 0.6s ease 0.45s both;
+    }
+
+    /* ── Additional Links ── */
+    .landing-links {
+      display: flex;
+      gap: 24px;
+      margin-bottom: 40px;
+      animation: fadeIn 0.6s ease 0.6s both;
+    }
+
+    .landing-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color var(--transition);
+      padding: 6px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+    }
+
+    .landing-link:hover {
+      color: var(--text-secondary);
+      border-color: var(--border-glass);
+      background: rgba(15,23,42,0.5);
+    }
+
+    /* ── Setup Instructions ── */
+    .landing-setup {
+      text-align: center;
+      max-width: 520px;
+      animation: fadeIn 0.6s ease 0.75s both;
+    }
+
+    .setup-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .setup-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .setup-step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(96,165,250,0.1);
+      color: var(--accent-blue);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid rgba(96,165,250,0.15);
+    }
+
+    .step-text code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: rgba(96,165,250,0.08);
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: var(--accent-blue);
+    }
+
+    /* ── Version Badge ── */
+    .version-badge {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+      opacity: 0.5;
+      z-index: 1;
+    }
+
+    .version-badge a {
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+
+    .version-badge a:hover {
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <!-- Decorative Orbs -->
+  <div class="orb orb-blue"></div>
+  <div class="orb orb-amber"></div>
+  <div class="orb orb-purple"></div>
+
+  <!-- Floating Math Symbols -->
+  <div class="math-symbols">
+    <span class="math-symbol">∫</span>
+    <span class="math-symbol">∑</span>
+    <span class="math-symbol">π</span>
+    <span class="math-symbol">∞</span>
+    <span class="math-symbol">∂</span>
+    <span class="math-symbol">√</span>
+    <span class="math-symbol">Δ</span>
+    <span class="math-symbol">θ</span>
+    <span class="math-symbol">λ</span>
+    <span class="math-symbol">∇</span>
+    <span class="math-symbol">⊕</span>
+    <span class="math-symbol">∮</span>
+  </div>
+
+  <!-- Main Content -->
+  <main class="landing-main">
+    <!-- Logo / Title -->
+    <div class="landing-logo">
+      <span class="landing-brain" role="img" aria-label="brain">🧠</span>
+      <h1 class="landing-title">Math Notebook</h1>
+      <p class="landing-subtitle">
+        AI-powered study companion for exam prep
+        <span class="prep-tags">
+          <span class="prep-tag">JEE</span>
+          <span class="prep-tag">EJU</span>
+          <span class="prep-tag amber">NDA</span>
+          <span class="prep-tag amber">MEXT</span>
+        </span>
+      </p>
+    </div>
+
+    <!-- Entry Cards -->
+    <div class="landing-cards">
+      <a href="/notebook.html" class="entry-card notebook">
+        <span class="card-emoji">📱</span>
+        <div class="card-title">Open Notebook</div>
+        <p class="card-desc">Open on your phone to write math problems with your stylus</p>
+        <span class="card-arrow">
+          Launch
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </span>
+      </a>
+      <a href="/monitor.html" class="entry-card monitor">
+        <span class="card-emoji">💻</span>
+        <div class="card-title">Open Monitor</div>
+        <p class="card-desc">Open on your laptop to monitor progress with AI analysis</p>
+        <span class="card-arrow">
+          Launch
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </span>
+      </a>
+      <a href="/laptop.html" class="entry-card notebook" style="border-color: rgba(139,92,246,0.3);">
+        <span class="card-emoji">✍️</span>
+        <div class="card-title" style="color: var(--accent-purple, #a78bfa);">Unified Laptop</div>
+        <p class="card-desc">Write with your touchpad and get side-by-side AI feedback</p>
+        <span class="card-arrow" style="color: var(--accent-purple, #a78bfa);">
+          Launch
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </span>
+      </a>
+    </div>
+
+    <!-- Additional Links -->
+    <nav class="landing-links">
+      <a href="/error-log.html" class="landing-link">
+        📊 Error Tracker
+      </a>
+      <a href="/api/status" class="landing-link">
+        ⚡ API Status
+      </a>
+    </nav>
+
+    <!-- Setup Instructions -->
+    <div class="landing-setup">
+      <div class="setup-title">Quick Setup</div>
+      <div class="setup-steps">
+        <div class="setup-step">
+          <span class="step-num">1</span>
+          <span class="step-text">Run <code>node server.js</code> on your laptop</span>
+        </div>
+        <div class="setup-step">
+          <span class="step-num">2</span>
+          <span class="step-text">Open <code>http://&lt;your-ip&gt;:3000</code> on both devices</span>
+        </div>
+        <div class="setup-step">
+          <span class="step-num">3</span>
+          <span class="step-text">Write on phone → AI monitors on laptop → Track errors</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="version-badge">Math Notebook v1.0</div>
+</body>
+</html>

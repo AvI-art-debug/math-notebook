@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Error Tracker — Math Notebook</title>
+  <meta name="description" content="Track math problem errors with spaced repetition and error classification">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/common.css">
+  <link rel="stylesheet" href="/css/error-log.css">
+</head>
+<body class="error-log-page">
+
+  <!-- ── Header ── -->
+  <header class="el-header">
+    <div class="el-header-top">
+      <div style="display:flex;align-items:center;gap:10px">
+        <a href="/" class="el-back-link">← Home</a>
+        <h1 class="el-header-title">📊 Error <span>Tracker</span></h1>
+      </div>
+      <div class="el-header-actions">
+        <button class="el-header-btn" id="btn-import" title="Import data">📥</button>
+        <button class="el-header-btn" id="btn-export" title="Export data">📤</button>
+      </div>
+    </div>
+    <nav class="el-tabs">
+      <button class="el-tab active" data-tab="due">
+        Due <span class="tab-badge zero" id="tab-due-badge">0</span>
+      </button>
+      <button class="el-tab" data-tab="all">
+        All Topics
+      </button>
+      <button class="el-tab" data-tab="errors">
+        Errors <span class="tab-badge zero" id="tab-errors-badge">0</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- ── Tab Panels ── -->
+  <main class="el-content">
+    <div class="tab-panel active" id="panel-due"></div>
+    <div class="tab-panel" id="panel-all"></div>
+    <div class="tab-panel" id="panel-errors"></div>
+  </main>
+
+  <!-- ── FAB ── -->
+  <button class="el-fab" id="fab-add" aria-label="Add topic">+</button>
+
+  <!-- ── Bottom Sheet Overlay ── -->
+  <div class="el-overlay" id="sheet-overlay"></div>
+
+  <!-- ── Bottom Sheet ── -->
+  <div class="el-sheet" id="sheet">
+    <div class="el-sheet-handle"></div>
+    <div class="el-sheet-header">
+      <h2 class="el-sheet-title" id="sheet-title">Add Topic</h2>
+      <button class="el-sheet-close" id="sheet-close" aria-label="Close">✕</button>
+    </div>
+    <div class="el-sheet-body" id="sheet-body"></div>
+  </div>
+
+  <script src="/js/error-log.js"></script>
+  <script>
+    // Close sheet button
+    document.getElementById('sheet-close').addEventListener('click', closeSheet);
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeSheet();
+      if (e.key === 'n' && !e.ctrlKey && !e.metaKey && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+        openSheet('add');
+      }
+    });
+  </script>
+</body>
+</html>
