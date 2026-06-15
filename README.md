@@ -42,11 +42,18 @@ The AI features are powered by Google's Gemini. You need a free API key.
    ```
    This downloads Express, WebSocket, and dotenv into the `node_modules` folder. Takes about 10–30 seconds.
 
-3. Create a file called `.env` in the project root (next to `server.js`) and paste your API key:
+3. Set up your API key:
    ```
-   GEMINI_API_KEY=paste_your_key_here
+   cp .env.example .env
    ```
-   > **Already done?** If you already have a `.env` file, skip this step.
+   > **Windows users:** If `cp` doesn't work, simply copy the `.env.example` file and rename the copy to `.env`
+
+4. Open the `.env` file and replace `your_api_key_here` with your actual Gemini API key:
+   ```
+   GEMINI_API_KEY=paste_your_real_key_here
+   PORT=3000
+   ```
+   > ⚠️ **Important:** The `.env` file contains your secret key. It is already in `.gitignore` so it will never be uploaded to GitHub.
 
 ---
 
@@ -196,15 +203,20 @@ math notebook/
 ## Quick Start (TL;DR)
 
 ```bash
-# 1. Install packages
+# 1. Clone the repo
+git clone https://github.com/AvI-art-debug/math-notebook.git
+cd math-notebook
+
+# 2. Install packages
 npm install
 
-# 2. Add your API key
-echo GEMINI_API_KEY=your_key_here > .env
+# 3. Copy the example env file and add your API key
+cp .env.example .env
+# Then open .env and replace your_api_key_here with your real key
 
-# 3. Start the server
+# 4. Start the server
 npm start
 
-# 4. Open in browser
+# 5. Open in browser
 # → http://localhost:3000
 ```
